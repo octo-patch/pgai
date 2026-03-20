@@ -141,6 +141,20 @@ class EmbeddingOpenaiConfig(SQLArgumentMixin):
 
 
 @dataclass
+class EmbeddingMinimaxConfig(SQLArgumentMixin):
+    """Configuration for ai.embedding_minimax function."""
+
+    arg_type: ClassVar[str] = "embedding"
+    function_name: ClassVar[str] = "ai.embedding_minimax"
+
+    model: str
+    dimensions: int
+    input_type: str | None = None
+    api_key_name: str | None = None
+    base_url: str | None = None
+
+
+@dataclass
 class EmbeddingVoyageaiConfig(SQLArgumentMixin):
     """Configuration for ai.embedding_voyageai function."""
 

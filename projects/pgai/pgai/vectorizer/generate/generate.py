@@ -20,6 +20,7 @@ VECTORIZER_FUNCTIONS = [
     "parsing_pymupdf",
     "parsing_docling",
     "embedding_litellm",
+    "embedding_minimax",
     "embedding_openai",
     "embedding_ollama",
     "embedding_voyageai",

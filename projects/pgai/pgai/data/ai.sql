@@ -1600,6 +1600,35 @@ set search_path to pg_catalog, pg_temp
 ;
 
 -------------------------------------------------------------------------------
+-- embedding_minimax
+create or replace function ai.embedding_minimax
+( model pg_catalog.text
+, dimensions pg_catalog.int4
+, input_type pg_catalog.text default 'db'
+, api_key_name pg_catalog.text default 'MINIMAX_API_KEY'
+, base_url pg_catalog.text default null
+) returns pg_catalog.jsonb
+as $func$
+begin
+    if input_type is not null and input_type not in ('db', 'query') then
+        raise exception 'invalid input_type for minimax "%"', input_type;
+    end if;
+
+    return json_strip_nulls(json_build_object
+    ( 'implementation', 'minimax'
+    , 'config_type', 'embedding'
+    , 'model', model
+    , 'dimensions', dimensions
+    , 'input_type', input_type
+    , 'api_key_name', api_key_name
+    , 'base_url', base_url
+    ));
+end
+$func$ language plpgsql immutable security invoker
+set search_path to pg_catalog, pg_temp
+;
+
+-------------------------------------------------------------------------------
 -- _validate_embedding
 create or replace function ai._validate_embedding(config pg_catalog.jsonb) returns void
 as $func$
@@ -1624,6 +1653,8 @@ begin
         when 'voyageai' then
             -- ok
         when 'litellm' then
+            -- ok
+        when 'minimax' then
             -- ok
         else
             if _implementation is null then

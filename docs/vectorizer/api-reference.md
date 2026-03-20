@@ -624,6 +624,7 @@ generated for your data.
 The embedding functions are:
 
 - [ai.embedding_litellm](#aiembedding_litellm)
+- [ai.embedding_minimax](#aiembedding_minimax)
 - [ai.embedding_openai](#aiembedding_openai)
 - [ai.embedding_ollama](#aiembedding_ollama)
 - [ai.embedding_voyageai](#aiembedding_voyageai)
@@ -1034,6 +1035,66 @@ The function takes several parameters to customize the Voyage AI embedding confi
 | api_key_name     | text    | `VOYAGE_API_KEY` | ✖        | Set the name of the environment variable that contains the Voyage AI API key. This allows for flexible API key management without hardcoding keys in the database. On Timescale Cloud, you should set this to the name of the secret that contains the Voyage AI API key. |
 | output_dimension | int     | null             | ✖        | Set the output dimension for embeddings. Supports 256, 512, 1024, or 2048 for voyage-3.x models. Lower dimensions reduce storage (up to 75%) and improve search speed with minimal accuracy loss. Uses Matryoshka embeddings technique. |
 | output_dtype     | text    | 'float'          | ✖        | Set the output data type for embeddings. Options: 'float' (default), 'int8', 'uint8', 'binary', 'ubinary'. Quantized types (int8, uint8) reduce network bandwidth and API costs. Binary types (binary, ubinary) provide maximum compression with 1/8 the dimensions. Embeddings are automatically converted to float for storage in PostgreSQL. |
+
+#### Returns
+
+A JSON configuration object that you can use in [ai.create_vectorizer](#create-vectorizers).
+
+### ai.embedding_minimax
+
+You use the `ai.embedding_minimax` function to use a [MiniMax](https://www.minimaxi.com/) model to generate embeddings.
+
+The purpose of `ai.embedding_minimax` is to:
+- Define which MiniMax embedding model to use.
+- Specify the dimensionality of the embeddings.
+- Configure the input type for storage (`db`) or retrieval (`query`) optimization.
+- Set the name of the environment variable that holds the value of your API key.
+
+#### Example usage
+
+This function is used to create an embedding configuration object that is passed as an argument to [ai.create_vectorizer](#create-vectorizers):
+
+```sql
+SELECT ai.create_vectorizer(
+    'my_table'::regclass,
+    embedding => ai.embedding_minimax(
+      'embo-01',   -- MiniMax embedding model
+      1536         -- output dimensions
+    ),
+    -- other parameters...
+);
+```
+
+**Example with query input type:**
+```sql
+SELECT ai.create_vectorizer(
+    'search_queries'::regclass,
+    embedding => ai.embedding_minimax(
+      'embo-01',
+      1536,
+      input_type => 'query'  -- optimized for search queries
+    ),
+    -- other parameters...
+);
+```
+
+#### Available Models
+
+| Model | Dimensions | Description |
+|-------|-----------|-------------|
+| `embo-01` | 1536 | General-purpose text embedding model |
+
+#### Parameters
+
+The function takes several parameters to customize the MiniMax embedding configuration:
+
+| Name         | Type | Default           | Required | Description                                                                                                                                                                                                                                                                |
+|--------------|------|-------------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| model        | text | -                 | ✔        | Specify the name of the MiniMax embedding model to use.                                                                                                                                                                                                                    |
+| dimensions   | int  | -                 | ✔        | Define the number of dimensions for the embedding vectors. For `embo-01`, this should be 1536.                                                                                                                                                                             |
+| input_type   | text | `db`              | ✖        | Type of the input text: `'db'` for storage or `'query'` for search queries. Setting this improves retrieval quality by allowing the model to optimize the embedding for its purpose.                                                                                       |
+| api_key_name | text | `MINIMAX_API_KEY` | ✖        | Set the name of the environment variable that contains the MiniMax API key. This allows for flexible API key management without hardcoding keys in the database. On Timescale Cloud, you should set this to the name of the secret that contains the MiniMax API key.       |
+| base_url     | text | null              | ✖        | Set a custom base URL for the MiniMax API. Defaults to `https://api.minimax.io/v1`.                                                                                                                                                                                        |
 
 #### Returns
 

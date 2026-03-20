@@ -56,6 +56,7 @@ textual, data analysis, and semantic search:
 ## Select an embedding provider and set up your API Keys
 
 Vectorizer supports the following vector embedding providers as first-party integrations:
+- [MiniMax](https://www.minimaxi.com/)
 - [Ollama](https://ollama.com/)
 - [Voyage AI](https://www.voyageai.com/)
 - [OpenAI](https://openai.com/)
@@ -77,6 +78,7 @@ The default key names are:
 
 | Provider  | Key name       |
 |-----------|----------------|
+| MiniMax   | MINIMAX_API_KEY |
 | OpenAI    | OPENAI_API_KEY |
 | Voyage AI | VOYAGE_API_KEY |
 

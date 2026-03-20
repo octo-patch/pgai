@@ -362,6 +362,7 @@ The vectorizer is designed to be flexible and customizable. Each vectorizer defi
 
 The following models are supported for embedding:
 
+- [MiniMax](/docs/vectorizer/api-reference.md#aiembedding_minimax)
 - [Ollama](/docs/vectorizer/api-reference.md#aiembedding_ollama)
 - [OpenAI](/docs/vectorizer/api-reference.md#aiembedding_openai)
 - [Voyage AI](/docs/vectorizer/api-reference.md#aiembedding_voyageai)

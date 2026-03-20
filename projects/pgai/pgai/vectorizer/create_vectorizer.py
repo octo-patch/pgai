@@ -12,6 +12,7 @@ from .configuration import (
     DestinationColumnConfig,
     DestinationTableConfig,
     EmbeddingLitellmConfig,
+    EmbeddingMinimaxConfig,
     EmbeddingOllamaConfig,
     EmbeddingOpenaiConfig,
     EmbeddingVoyageaiConfig,
@@ -51,6 +52,7 @@ class CreateVectorizer:
     ) = None
     embedding: (
         EmbeddingLitellmConfig
+        | EmbeddingMinimaxConfig
         | EmbeddingOllamaConfig
         | EmbeddingOpenaiConfig
         | EmbeddingVoyageaiConfig

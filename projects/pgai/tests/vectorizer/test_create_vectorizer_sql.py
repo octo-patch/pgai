@@ -5,6 +5,7 @@ from pgai.vectorizer import CreateVectorizer
 from pgai.vectorizer.configuration import (
     ChunkingCharacterTextSplitterConfig,
     DestinationTableConfig,
+    EmbeddingMinimaxConfig,
     EmbeddingOpenaiConfig,
     IndexingHnswConfig,
     LoadingColumnConfig,
@@ -69,6 +70,46 @@ def test_complex_vectorizer_configuration():
      )"""
 
     assert config.to_sql().replace(" ", "") == expected_sql.replace(" ", "")
+
+
+def test_minimax_vectorizer_configuration():
+    config = CreateVectorizer(
+        source="public.documents",
+        embedding=EmbeddingMinimaxConfig(
+            model="embo-01",
+            dimensions=1536,
+            input_type="db",
+            api_key_name="MINIMAX_API_KEY",
+        ),
+        destination=DestinationTableConfig(
+            target_schema="vectorizer",
+            target_table="document_embeddings",
+        ),
+    )
+
+    expected_sql = """SELECTai.create_vectorizer(
+     'public.documents'::regclass
+     ,destination=>ai.destination_table(target_schema=>'vectorizer', target_table=>'document_embeddings')
+     ,embedding=>ai.embedding_minimax(model=>'embo-01', dimensions=>'1536', input_type=>'db', api_key_name=>'MINIMAX_API_KEY')
+    )"""
+
+    assert config.to_sql().replace(" ", "") == expected_sql.replace(" ", "")
+
+
+def test_minimax_vectorizer_configuration_with_base_url():
+    config = CreateVectorizer(
+        source="public.documents",
+        embedding=EmbeddingMinimaxConfig(
+            model="embo-01",
+            dimensions=1536,
+            base_url="https://custom.minimax.io/v1",
+        ),
+    )
+
+    sql = config.to_sql()
+    assert "ai.embedding_minimax" in sql
+    assert "base_url" in sql
+    assert "https://custom.minimax.io/v1" in sql
 
 
 def test_minimal_vectorizer_configuration():
